@@ -1,0 +1,23 @@
+# build artifacts
+bin/*
+!bin/data
+obj/*
+*.o
+*.d
+
+# Snapshots
+LiveDatamosh_snapshot_*.tar.gz
+
+# IDE / OS files
+.DS_Store
+.xcworkspace
+xcuserdata
+*.xcodeproj
+settings.xml
+*.orig
+*.bak
+
+# ignore actual video files if they are large
+bin/data/*.mp4
+bin/data/*.mov
+bin/data/*.m4v

@@ -1,0 +1,3 @@
+dyld[30251]: Library not loaded: @loader_path/../Frameworks/Syphon.framework/Versions/A/Syphon
+  Referenced from: <F4B08162-2FEB-32B3-90BD-516DD279F246> /Users/kareemosman/Downloads/of_v0.12.1_osx_release/apps/myApps/LiveDatamosh/bin/LiveDatamosh.app/Contents/MacOS/LiveDatamosh
+  Reason: tried: '/Users/kareemosman/Downloads/of_v0.12.1_osx_release/apps/myApps/LiveDatamosh/bin/LiveDatamosh.app/Contents/MacOS/../Frameworks/Syphon.framework/Versions/A/Syphon' (no such file)

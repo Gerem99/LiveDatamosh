@@ -1,0 +1,5 @@
+dyld[31468]: Library not loaded: @loader_path/../Frameworks/Syphon.framework/Versions/A/Syphon
+  Referenced from: <2D69A664-E949-33C7-AAD8-E3204F561AD9> /Users/kareemosman/Downloads/of_v0.12.1_osx_release/apps/myApps/LiveDatamosh/bin/LiveDatamosh.app/Contents/MacOS/LiveDatamosh
+  Reason: tried: '/Users/kareemosman/Downloads/of_v0.12.1_osx_release/apps/myApps/LiveDatamosh/bin/LiveDatamosh.app/Contents/MacOS/../Frameworks/Syphon.framework/Versions/A/Syphon' (no such file)
+/bin/sh: line 1: 31468 Abort trap: 6           ./LiveDatamosh
+make: *** [RunRelease] Error 134
