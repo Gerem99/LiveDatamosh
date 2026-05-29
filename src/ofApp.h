@@ -14,27 +14,28 @@ public:
 	void update();
 	void draw();
 	void keyPressed(int key);
-	void keyReleased(int key);
 	void exit(ofEventArgs &e);
 
 	void setupVideoPlayers();
 	void updateSources();
 	void processDatamosh();
 	void pixelSort(cv::Mat& mat);
+	void cellSort(cv::Mat& mat);
+	
+	// GUI Actions
+	void loadVideoA();
+	void loadVideoB();
 
 	// Logic States
-	bool isGlitching = false;
 	bool isFrozen = false;
-	enum EffectType { EFFECT_NONE, EFFECT_THRESHOLD, EFFECT_INVERT, EFFECT_PIXELATE, EFFECT_POSTERIZE, EFFECT_EDGES, EFFECT_PIXELSORT };
-	EffectType currentEffect = EFFECT_NONE;
+	bool wrap = false; // Add wrap state
+	bool rules[3][3] = { {true, true, true}, {true, false, true}, {true, true, true} }; // Example rules
 	enum SourceType { SOURCE_WEBCAM, SOURCE_FILE, SOURCE_SYPHON };
-		SourceType currentSourceA;
-		SourceType currentSourceB;
+	SourceType currentSourceA, currentSourceB;
+
 	// Objects
-	ofVideoGrabber videoGrabberA;
-	ofVideoGrabber videoGrabberB; 
-	ofVideoPlayer filePlayerA;
-	ofVideoPlayer filePlayerB;    
+	ofVideoGrabber videoGrabberA, videoGrabberB; 
+	ofVideoPlayer filePlayerA, filePlayerB;    
 	
 	ofxSyphonServer syphonServer;
 	ofxSyphonClient syphonClient;
@@ -42,15 +43,21 @@ public:
 	ofPixels syphonPixels;
 	
 	ofTexture moshedTexture;
-	
-	cv::Mat prevFrame;
-	cv::Mat accumulatedMat;
+	cv::Mat prevFrame, accumulatedMat;
 	ofxCv::FlowFarneback flow;
-	
+
+	// GUI members
 	ofxPanel gui;
-	ofxFloatSlider guiMoshStrength, guiFeedback, guiEffectParam, guiMix, guiSortThreshold;
-	ofxIntSlider guiPixelate, guiPosterize, guiSortDirection;
-	ofxIntSlider guiLevels, guiWinsize, guiIterations;
-	ofxFloatSlider guiPolySigma;
+    ofxFloatSlider moshStrength, feedback, mixAB, effectParam, sortThreshold;
+    ofxIntSlider pixelateSize, posterizeLevels, sortDir;
+    ofxIntSlider logicMode, sortLower, sortHigher; // Remove if not needed
+    ofxIntSlider blockSize; // New slider for block size
+    ofxFloatSlider sortIntensity; // New slider for intensity
+    ofxToggle doMosh, doInvert, doThreshold, doPixelate, doPosterize, doEdges, doPixelSort, doCellSort, doWrap; // Remove doWrap if not needed
+    ofxButton btnLoadA, btnLoadB;
+
+    string pathA = "videoA.mp4";
+    string pathB = "videoA.mp4";
+
 	int width, height;
 };

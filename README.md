@@ -1,4 +1,4 @@
-# LiveDatamosh
+# livedatamosh0.2
 
 A real-time video datamoshing and pixel sorting engine built with openFrameworks and OpenCV.
 
