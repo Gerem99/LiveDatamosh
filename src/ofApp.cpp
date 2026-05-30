@@ -37,14 +37,17 @@ void ofApp::setup() {
     gui.add(doEdges.setup("Edges", false));
     gui.add(doPixelSort.setup("Pixel Sort", false));
     gui.add(doCellSort.setup("Cell Sort", false));
+    gui.add(doFeedback.setup("Feedback", false)); // GUI for feedback
+    gui.add(feedbackAmount.setup("Feedback Amount", 0.5, 0, 1));
     gui.add(blockSize.setup("Block Size", 16, 4, 128));
     gui.add(sortIntensity.setup("Sort Intensity", 0.5, 0, 1));
+    gui.add(contrastThreshold.setup("Contrast Threshold", 0.5, 0, 1));
     
     gui.add(effectParam.setup("Param (Thresh/Edge)", 0.5, 0, 1));
     gui.add(pixelateSize.setup("Pixelate Size", 8, 1, 64));
     gui.add(posterizeLevels.setup("Posterize Levels", 4, 2, 32));
     gui.add(sortThreshold.setup("Sort Threshold", 0.5, 0, 1));
-    gui.add(sortDir.setup("Sort Dir (H/V)", 0, 0, 1));
+    gui.add(sortDir.setup("Sort Dir (0-360)", 0, 0, 360));
 
     gui.add(btnLoadA.setup("Load Video A"));
     gui.add(btnLoadB.setup("Load Video B"));
@@ -57,10 +60,12 @@ void ofApp::setupVideoPlayers() {
 	videoGrabberA.setup(width, height);
 	filePlayerA.load("videoA.mp4");
 	filePlayerA.setLoopState(OF_LOOP_NORMAL);
+	filePlayerA.setVolume(0.0f); // Mute
 	filePlayerA.play();
 	
 	filePlayerB.load("videoA.mp4"); 
 	filePlayerB.setLoopState(OF_LOOP_NORMAL);
+	filePlayerB.setVolume(0.0f); // Mute
 	filePlayerB.play();
 }
 
@@ -70,6 +75,7 @@ void ofApp::loadVideoA() {
         pathA = res.getPath();
         currentSourceA = SOURCE_FILE;
         filePlayerA.load(pathA);
+        filePlayerA.setVolume(0.0f); // Mute
         filePlayerA.play();
         updateSources();
     }
@@ -81,6 +87,7 @@ void ofApp::loadVideoB() {
         pathB = res.getPath();
         currentSourceB = SOURCE_FILE;
         filePlayerB.load(pathB);
+        filePlayerB.setVolume(0.0f); // Mute
         filePlayerB.play();
         updateSources();
     }
@@ -89,7 +96,11 @@ void ofApp::loadVideoB() {
 void ofApp::pixelSort(cv::Mat& mat) {
     if (mat.empty() || mat.type() != CV_8UC3) return;
     float threshold = sortThreshold * 255.0f;
-    bool horizontal = (sortDir == 0);
+    
+    // Map 0-360 to a direction. < 45 or > 315 is horizontal, 45-135 is vertical
+    float angle = sortDir;
+    bool horizontal = (angle < 45.0f || angle > 315.0f || (angle > 135.0f && angle < 225.0f));
+    
     if (horizontal) {
         for (int y = 0; y < mat.rows; y++) {
             PixelBR* row = mat.ptr<PixelBR>(y);
@@ -122,30 +133,50 @@ void ofApp::pixelSort(cv::Mat& mat) {
 void ofApp::cellSort(cv::Mat& mat) {
     if (mat.empty() || mat.type() != CV_8UC3) return;
     
-    int bSize = blockSize;
     float intensity = sortIntensity;
+    float contrastThresholdVal = contrastThreshold * 255.0f;
+    float angle = ofDegToRad(sortDir);
     
-    // Process in blocks
-    for (int y = 0; y < mat.rows; y += bSize) {
-        for (int x = 0; x < mat.cols; x += bSize) {
-            // Define block rect, handle bounds
-            cv::Rect roi(x, y, std::min(bSize, mat.cols - x), std::min(bSize, mat.rows - y));
+    // Calculate block dimensions based on angle
+    int bWidth = blockSize;
+    int bHeight = blockSize / 4; // Long, thin blocks
+    
+    bool horizontal = (angle < PI/4.0f || angle > 3*PI/4.0f);
+    int curW = horizontal ? bWidth : bHeight;
+    int curH = horizontal ? bHeight : bWidth;
+
+    for (int y = 0; y < mat.rows; y += curH) {
+        for (int x = 0; x < mat.cols; x += curW) {
+            cv::Rect roi(x, y, std::min(curW, mat.cols - x), std::min(curH, mat.rows - y));
             cv::Mat block = mat(roi);
             
-            // Randomly decide to sort based on intensity
             if (ofRandom(1.0) < intensity) {
-                // Sort the block by brightness (flattened)
                 std::vector<PixelBR> pixels;
+                float minB = 255, maxB = 0;
                 for(int i=0; i<block.rows; i++) {
                     for(int j=0; j<block.cols; j++) {
                         cv::Vec3b p = block.at<cv::Vec3b>(i, j);
-                        pixels.push_back({p[2], p[1], p[0]});
+                        PixelBR pb = {p[2], p[1], p[0]};
+                        pixels.push_back(pb);
+                        float b = pb.getBrightness();
+                        if (b < minB) minB = b;
+                        if (b > maxB) maxB = b;
                     }
                 }
                 
-                std::sort(pixels.begin(), pixels.end(), [](const PixelBR& a, const PixelBR& b) {
-                    return a.getBrightness() < b.getBrightness();
-                });
+                // Contrast check for noisy effect
+                if ((maxB - minB) > contrastThresholdVal) {
+                    // High contrast -> Noisy shuffle
+                    for (int i = pixels.size() - 1; i > 0; --i) {
+                        int j = (int)ofRandom(0, i + 1);
+                        std::swap(pixels[i], pixels[j]);
+                    }
+                } else {
+                    // Low/Normal contrast -> Sort
+                    std::sort(pixels.begin(), pixels.end(), [](const PixelBR& a, const PixelBR& b) {
+                        return a.getBrightness() < b.getBrightness();
+                    });
+                }
                 
                 // Put back
                 int idx = 0;
@@ -158,6 +189,18 @@ void ofApp::cellSort(cv::Mat& mat) {
             }
         }
     }
+}
+
+void ofApp::processFeedback(cv::Mat& mat) {
+    if (historyBuffer.size() < 3) {
+        historyBuffer.push_back(mat.clone());
+        return;
+    }
+    // Blend with history
+    cv::addWeighted(mat, 1.0 - feedbackAmount, historyBuffer.back(), feedbackAmount, 0, mat);
+    // Update history
+    historyBuffer.erase(historyBuffer.begin());
+    historyBuffer.push_back(mat.clone());
 }
 
 
@@ -224,7 +267,8 @@ void ofApp::processDatamosh() {
 			cv::cvtColor(edges, currentFrame, cv::COLOR_GRAY2RGB);
 		}
 		if (doPixelSort) pixelSort(currentFrame);
-		if (doCellSort) cellSort(currentFrame); // Added call
+		if (doCellSort) cellSort(currentFrame);
+        if (doFeedback) processFeedback(currentFrame);
 		
 		if (doMosh) {
 			if (!prevFrame.empty() && prevFrame.size() == currentFrame.size()) {

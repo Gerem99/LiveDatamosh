@@ -21,6 +21,7 @@ public:
 	void processDatamosh();
 	void pixelSort(cv::Mat& mat);
 	void cellSort(cv::Mat& mat);
+    void processFeedback(cv::Mat& mat); // Add this
 	
 	// GUI Actions
 	void loadVideoA();
@@ -48,16 +49,17 @@ public:
 
 	// GUI members
 	ofxPanel gui;
-    ofxFloatSlider moshStrength, feedback, mixAB, effectParam, sortThreshold;
-    ofxIntSlider pixelateSize, posterizeLevels, sortDir;
+    ofxFloatSlider moshStrength, feedback, mixAB, effectParam, sortThreshold, sortDir;
+    ofxIntSlider pixelateSize, posterizeLevels;
     ofxIntSlider logicMode, sortLower, sortHigher; // Remove if not needed
     ofxIntSlider blockSize; // New slider for block size
-    ofxFloatSlider sortIntensity; // New slider for intensity
-    ofxToggle doMosh, doInvert, doThreshold, doPixelate, doPosterize, doEdges, doPixelSort, doCellSort, doWrap; // Remove doWrap if not needed
+    ofxFloatSlider sortIntensity, contrastThreshold, feedbackAmount; // Add feedbackAmount
+    ofxToggle doMosh, doInvert, doThreshold, doPixelate, doPosterize, doEdges, doPixelSort, doCellSort, doFeedback; // Add doFeedback
     ofxButton btnLoadA, btnLoadB;
 
     string pathA = "videoA.mp4";
     string pathB = "videoA.mp4";
 
 	int width, height;
+    vector<cv::Mat> historyBuffer; // Feedback history
 };
