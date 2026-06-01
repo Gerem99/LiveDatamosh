@@ -16,11 +16,20 @@ void ofApp::setup() {
 
 	currentSourceA = SOURCE_WEBCAM;
 	currentSourceB = SOURCE_FILE;
+    
+    cameraDevices = videoGrabberA.listDevices();
+    for (size_t i = 0; i < cameraDevices.size(); i++) {
+        if (cameraDevices[i].deviceName.find("Microsoft LifeCam Studio") != std::string::npos) {
+            cameraIdxA = i;
+            break;
+        }
+    }
+    videoGrabberA.setDeviceID(cameraDevices[cameraIdxA].id);
 	
 	setupVideoPlayers();
 	
 	syphonServer.setName("livedatamosh0.2 Output");
-	syphonClient.setup();
+	syphonDirectory.setup();
 	syphonFbo.allocate(width, height, GL_RGB);
 
     // Setup GUI
@@ -219,14 +228,29 @@ void ofApp::processDatamosh() {
 
 	if (currentSourceA == SOURCE_WEBCAM && videoGrabberA.isInitialized()) { pixA = videoGrabberA.getPixels(); hasA = pixA.isAllocated(); }
 	else if (currentSourceA == SOURCE_FILE && filePlayerA.isLoaded()) { pixA = filePlayerA.getPixels(); hasA = pixA.isAllocated(); }
-	else if (currentSourceA == SOURCE_SYPHON && syphonClient.getWidth() > 0) {
-		syphonFbo.begin(); ofClear(0, 0, 0, 255); syphonClient.draw(0, 0, syphonFbo.getWidth(), syphonFbo.getHeight()); syphonFbo.end();
-		syphonFbo.readToPixels(syphonPixels); pixA = syphonPixels; hasA = pixA.isAllocated();
+	else if (currentSourceA == SOURCE_SYPHON) {
+        if(syphonDirectory.size() > 0) {
+            auto& desc = syphonDirectory.getDescription(syphonSourceIndex % syphonDirectory.size());
+            syphonClient.set(desc);
+            if (syphonClient.getWidth() > 0) {
+                syphonFbo.begin(); ofClear(0, 0, 0, 255); syphonClient.draw(0, 0, syphonFbo.getWidth(), syphonFbo.getHeight()); syphonFbo.end();
+                syphonFbo.readToPixels(syphonPixels); pixA = syphonPixels; hasA = pixA.isAllocated();
+            }
+        }
 	}
 
 	if (currentSourceB == SOURCE_WEBCAM && videoGrabberB.isInitialized()) { pixB = videoGrabberB.getPixels(); hasB = pixB.isAllocated(); }
 	else if (currentSourceB == SOURCE_FILE && filePlayerB.isLoaded()) { pixB = filePlayerB.getPixels(); hasB = pixB.isAllocated(); }
-	else if (currentSourceB == SOURCE_SYPHON && syphonClient.getWidth() > 0) { pixB = syphonPixels; hasB = pixB.isAllocated(); }
+	else if (currentSourceB == SOURCE_SYPHON) {
+        if(syphonDirectory.size() > 0) {
+            auto& desc = syphonDirectory.getDescription(syphonSourceIndex % syphonDirectory.size());
+            syphonClient.set(desc);
+            if (syphonClient.getWidth() > 0) {
+                syphonFbo.begin(); ofClear(0, 0, 0, 255); syphonClient.draw(0, 0, syphonFbo.getWidth(), syphonFbo.getHeight()); syphonFbo.end();
+                syphonFbo.readToPixels(syphonPixels); pixB = pixB; hasB = pixB.isAllocated();
+            }
+        }
+    }
 
 	if (hasA || hasB) {
 		cv::Mat matA, matB, currentFrame;
@@ -234,10 +258,16 @@ void ofApp::processDatamosh() {
 		if (hasB) matB = ofxCv::toCv(pixB).clone();
 
 		if (!matA.empty() && !matB.empty()) {
-			if (matA.size() != matB.size()) cv::resize(matB, matB, matA.size());
+			if (matA.size() != cv::Size(width, height)) cv::resize(matA, matA, cv::Size(width, height));
+			if (matB.size() != cv::Size(width, height)) cv::resize(matB, matB, cv::Size(width, height));
 			cv::addWeighted(matA, 1.0 - (float)mixAB, matB, (float)mixAB, 0, currentFrame);
-		} else if (!matA.empty()) matA.copyTo(currentFrame);
-		else if (!matB.empty()) matB.copyTo(currentFrame);
+		} else if (!matA.empty()) {
+			if (matA.size() != cv::Size(width, height)) cv::resize(matA, matA, cv::Size(width, height));
+			matA.copyTo(currentFrame);
+		} else if (!matB.empty()) {
+			if (matB.size() != cv::Size(width, height)) cv::resize(matB, matB, cv::Size(width, height));
+			matB.copyTo(currentFrame);
+		}
 
 		if (currentFrame.empty()) return;
 
@@ -341,6 +371,7 @@ void ofApp::keyPressed(int key) {
 		updateSources(); 
 	}
 	if(key == 'g') doMosh = !doMosh;
+	if(key == 's') syphonSourceIndex++;
 	if(key == 'f') isFrozen = !isFrozen;
 }
 

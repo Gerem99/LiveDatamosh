@@ -38,8 +38,14 @@ public:
 	ofVideoGrabber videoGrabberA, videoGrabberB; 
 	ofVideoPlayer filePlayerA, filePlayerB;    
 	
+    vector<ofVideoDevice> cameraDevices;
+    int cameraIdxA = 0;
+    int cameraIdxB = 0;
+    
 	ofxSyphonServer syphonServer;
 	ofxSyphonClient syphonClient;
+    ofxSyphonServerDirectory syphonDirectory;
+    int syphonSourceIndex = 0;
 	ofFbo syphonFbo;
 	ofPixels syphonPixels;
 	
