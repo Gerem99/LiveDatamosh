@@ -164,8 +164,14 @@ void ofApp::processDatamosh() {
 
 	if (hasA || hasB) {
 		cv::Mat matA, matB, currentFrame;
-		if (hasA) matA = ofxCv::toCv(pixA).clone(); // Use clone for safety
-		if (hasB) matB = ofxCv::toCv(pixB).clone();
+		if (hasA) {
+            ofImage imgA; imgA.setFromPixels(pixA); imgA.resize(width, height);
+            matA = ofxCv::toCv(imgA.getPixels()).clone();
+        }
+		if (hasB) {
+            ofImage imgB; imgB.setFromPixels(pixB); imgB.resize(width, height);
+            matB = ofxCv::toCv(imgB.getPixels()).clone();
+        }
 
 		if (!matA.empty() && !matB.empty()) {
 			if (matA.size() != matB.size()) cv::resize(matB, matB, matA.size());
