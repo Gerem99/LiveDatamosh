@@ -1,23 +1,27 @@
-# build artifacts
-bin/*
-!bin/data
-obj/*
-*.o
-*.d
-
-# Snapshots
-LiveDatamosh_snapshot_*.tar.gz
-
-# IDE / OS files
+# OS generated files
 .DS_Store
-.xcworkspace
-xcuserdata
-*.xcodeproj
-settings.xml
-*.orig
-*.bak
+.AppleDouble
+.LSOverride
 
-# ignore actual video files if they are large
-bin/data/*.mp4
-bin/data/*.mov
-bin/data/*.m4v
+# Icon must end with two '\r'
+Icon
+
+# Thumbnails
+._*
+
+# Files that might appear in the root of a volume
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+
+# IDE & Build folders
+.vs/
+.vscode/
+bin/
+obj/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+build/
