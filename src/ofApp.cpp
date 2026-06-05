@@ -56,13 +56,15 @@ void ofApp::setup() {
 
 void ofApp::setupVideoPlayers() {
 	videoGrabberA.setup(width, height);
-	filePlayerA.load("videoA.mp4");
-	filePlayerA.setLoopState(OF_LOOP_NORMAL);
-	filePlayerA.play();
+	if (filePlayerA.load("videoA.mp4")) {
+	    filePlayerA.setLoopState(OF_LOOP_NORMAL);
+	    filePlayerA.play();
+    }
 	
-	filePlayerB.load("videoA.mp4"); 
-	filePlayerB.setLoopState(OF_LOOP_NORMAL);
-	filePlayerB.play();
+	if (filePlayerB.load("videoA.mp4")) {
+	    filePlayerB.setLoopState(OF_LOOP_NORMAL);
+	    filePlayerB.play();
+    }
 }
 
 void ofApp::loadVideoA() {
