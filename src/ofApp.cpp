@@ -139,10 +139,10 @@ void ofApp::processDatamosh() {
 	else if (currentSourceA == SOURCE_FILE && filePlayerA.isLoaded()) { pixA = filePlayerA.getPixels(); hasA = pixA.isAllocated(); }
 	else if (currentSourceA == SOURCE_SYPHON) {
         if (syphonClientA.lockTexture()) {
-            if (syphonFboA.getWidth() != syphonClientA.getWidth() || syphonFboA.getHeight() != syphonClientA.getHeight()) {
-                syphonFboA.allocate(syphonClientA.getWidth(), syphonClientA.getHeight(), GL_RGB);
+            if (syphonFboA.getWidth() != width || syphonFboA.getHeight() != height) {
+                syphonFboA.allocate(width, height, GL_RGB);
             }
-            syphonFboA.begin(); ofClear(0, 0, 0, 255); syphonClientA.getTexture().draw(0, 0, syphonFboA.getWidth(), syphonFboA.getHeight()); syphonFboA.end();
+            syphonFboA.begin(); ofClear(0, 0, 0, 255); syphonClientA.getTexture().draw(0, 0, width, height); syphonFboA.end();
             syphonFboA.readToPixels(syphonPixelsA); 
             pixA = syphonPixelsA; 
             hasA = pixA.isAllocated();
@@ -154,10 +154,10 @@ void ofApp::processDatamosh() {
 	else if (currentSourceB == SOURCE_FILE && filePlayerB.isLoaded()) { pixB = filePlayerB.getPixels(); hasB = pixB.isAllocated(); }
 	else if (currentSourceB == SOURCE_SYPHON) { 
         if (syphonClientB.lockTexture()) {
-            if (syphonFboB.getWidth() != syphonClientB.getWidth() || syphonFboB.getHeight() != syphonClientB.getHeight()) {
-                syphonFboB.allocate(syphonClientB.getWidth(), syphonClientB.getHeight(), GL_RGB);
+            if (syphonFboB.getWidth() != width || syphonFboB.getHeight() != height) {
+                syphonFboB.allocate(width, height, GL_RGB);
             }
-            syphonFboB.begin(); ofClear(0, 0, 0, 255); syphonClientB.getTexture().draw(0, 0, syphonFboB.getWidth(), syphonFboB.getHeight()); syphonFboB.end();
+            syphonFboB.begin(); ofClear(0, 0, 0, 255); syphonClientB.getTexture().draw(0, 0, width, height); syphonFboB.end();
             syphonFboB.readToPixels(syphonPixelsB); 
             pixB = syphonPixelsB; 
             hasB = pixB.isAllocated();
