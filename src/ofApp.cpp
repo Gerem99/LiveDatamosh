@@ -11,7 +11,8 @@ struct PixelBR {
 
 void ofApp::setup() {
 	ofSetFrameRate(60);
-	width = 640; height = 480;
+	width = ofGetWidth(); 
+    height = ofGetHeight();
 	ofAddListener(ofEvents().exit, this, &ofApp::exit);
 
 	currentSourceA = SOURCE_WEBCAM;
@@ -165,16 +166,19 @@ void ofApp::processDatamosh() {
 	if (hasA || hasB) {
 		cv::Mat matA, matB, currentFrame;
 		if (hasA) {
-            ofImage imgA; imgA.setFromPixels(pixA); imgA.resize(width, height);
-            matA = ofxCv::toCv(imgA.getPixels()).clone();
+            matA = ofxCv::toCv(pixA);
+            if (matA.cols != width || matA.rows != height) {
+                cv::resize(matA, matA, cv::Size(width, height));
+            }
         }
 		if (hasB) {
-            ofImage imgB; imgB.setFromPixels(pixB); imgB.resize(width, height);
-            matB = ofxCv::toCv(imgB.getPixels()).clone();
+            matB = ofxCv::toCv(pixB);
+            if (matB.cols != width || matB.rows != height) {
+                cv::resize(matB, matB, cv::Size(width, height));
+            }
         }
 
 		if (!matA.empty() && !matB.empty()) {
-			if (matA.size() != matB.size()) cv::resize(matB, matB, matA.size());
 			cv::addWeighted(matA, 1.0 - (float)mixAB, matB, (float)mixAB, 0, currentFrame);
 		} else if (!matA.empty()) matA.copyTo(currentFrame);
 		else if (!matB.empty()) matB.copyTo(currentFrame);
@@ -293,6 +297,14 @@ void ofApp::keyPressed(int key) {
             syphonClientB.set(syphonDirectory.getDescription(currentServerIdx));
         }
     }
+}
+
+void ofApp::windowResized(int w, int h) {
+    width = w;
+    height = h;
+    syphonFboA.allocate(width, height, GL_RGB);
+    syphonFboB.allocate(width, height, GL_RGB);
+    updateSources();
 }
 
 void ofApp::exit(ofEventArgs &e) {

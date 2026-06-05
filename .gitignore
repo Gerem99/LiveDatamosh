@@ -22,6 +22,14 @@ Icon
 .vscode/
 bin/
 obj/
-*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/project.xcworkspace/
 *.xcodeproj/xcuserdata/
 build/
+DerivedData/
+
+# Snapshots and large binaries
+*.tar.gz
+*.app/
+*.o
+*.a
+*.dylib

@@ -14,6 +14,7 @@ public:
 	void update();
 	void draw();
 	void keyPressed(int key);
+    void windowResized(int w, int h);
 	void exit(ofEventArgs &e);
 
 	void setupVideoPlayers();
@@ -38,8 +39,6 @@ public:
 	ofxSyphonClient syphonClientA;
     ofxSyphonClient syphonClientB;
     ofxSyphonServerDirectory syphonDirectory; 
-    vector<ofxSyphonServerDescription> serverList; 
-    ofxIntSlider serverSelector; 
 	ofFbo syphonFboA, syphonFboB;
 	ofPixels syphonPixelsA, syphonPixelsB;
 	
@@ -54,8 +53,8 @@ public:
     ofxToggle doMosh, doInvert, doThreshold, doPixelate, doPosterize, doEdges, doPixelSort;
     ofxButton btnLoadA, btnLoadB;
 
-    string pathA = "videoA.mp4";
-    string pathB = "videoA.mp4";
+    string pathA = "";
+    string pathB = "";
 
 	int width, height;
 };
