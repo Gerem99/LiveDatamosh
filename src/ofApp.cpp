@@ -123,6 +123,20 @@ void ofApp::pixelSort(cv::Mat& mat) {
 }
 
 void ofApp::update() {
+    // Auto-connect Syphon inputs if they are not yet connected
+    if (currentSourceA == SOURCE_SYPHON && syphonDirectory.size() > 0) {
+        if (syphonClientA.getApplicationName() == "null" || syphonClientA.getApplicationName() == "" || syphonClientA.getApplicationName() == "default") {
+            syphonClientA.set(syphonDirectory.getDescription(0));
+            ofLogNotice() << "Auto-connected Syphon Client A to: " << syphonDirectory.getDescription(0).serverName;
+        }
+    }
+    if (currentSourceB == SOURCE_SYPHON && syphonDirectory.size() > 0) {
+        if (syphonClientB.getApplicationName() == "null" || syphonClientB.getApplicationName() == "" || syphonClientB.getApplicationName() == "default") {
+            syphonClientB.set(syphonDirectory.getDescription(0));
+            ofLogNotice() << "Auto-connected Syphon Client B to: " << syphonDirectory.getDescription(0).serverName;
+        }
+    }
+
 	if (currentSourceA == SOURCE_WEBCAM) videoGrabberA.update();
 	else if (currentSourceA == SOURCE_FILE) filePlayerA.update();
 	if (currentSourceB == SOURCE_WEBCAM) videoGrabberB.update();
